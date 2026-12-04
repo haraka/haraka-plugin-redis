@@ -1,13 +1,11 @@
-'use strict'
+import assert from 'node:assert'
+import { execFile } from 'node:child_process'
+import path from 'node:path'
+import { describe, it, before, after, afterEach } from 'node:test'
 
-const assert = require('node:assert')
-const { execFile } = require('node:child_process')
-const path = require('node:path')
-const { describe, it, before, after, afterEach } = require('node:test')
+import { makePlugin } from 'haraka-test-fixtures'
 
-const { makePlugin } = require('haraka-test-fixtures')
-
-const { normalize_redis_ini } = require('../index')
+import { normalize_redis_ini } from '../index.js'
 
 function retry(options) {
   if (options.error) {
@@ -21,7 +19,7 @@ describe('config', () => {
 
   before(async () => {
     plugin = makePlugin('index', {
-      configDir: __dirname,
+      configDir: import.meta.dirname,
       register: false,
     })
   })
@@ -565,7 +563,7 @@ describe('shutdown', () => {
       execFile(
         process.execPath,
         ['-e', script],
-        { cwd: path.resolve(__dirname, '..'), timeout: 8000 },
+        { cwd: path.resolve(import.meta.dirname, '..'), timeout: 8000 },
         (err, stdout, stderr) => resolve({ err, stderr }),
       )
     })

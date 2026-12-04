@@ -4,6 +4,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+### [3.0.0] - 2026-12-04
+
+- change: publish as @haraka/plugin-redis
+- change: convert to ESM, require Node 24+
+- change: exports map; no deep imports
+- feat: .d.ts generated from JSDoc
+
 ### [2.1.1] - 2026-10-05
 
 - fix: [pubsub] defaults to the [server] host and port
@@ -146,3 +153,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 [2.0.11]: https://github.com/haraka/haraka-plugin-redis/releases/tag/v2.0.11
 [2.1.0]: https://github.com/haraka/haraka-plugin-redis/releases/tag/v2.1.0
 [2.1.1]: https://github.com/haraka/haraka-plugin-redis/releases/tag/v2.1.1
+[3.0.0]: https://github.com/haraka/haraka-plugin-redis/releases/tag/v3.0.0
