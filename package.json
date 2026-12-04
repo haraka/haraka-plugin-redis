@@ -1,5 +1,5 @@
 {
-  "name": "@haraka/plugin-redis",
+  "name": "haraka-plugin-redis",
   "version": "3.0.0",
   "description": "Redis plugin for Haraka & other plugins to inherit from",
   "main": "./index.js",
@@ -67,8 +67,5 @@
   },
   "engines": {
     "node": ">=24"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }

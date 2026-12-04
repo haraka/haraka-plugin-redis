@@ -1,5 +1,5 @@
-import * as redisPlugin from '@haraka/plugin-redis'
-import { normalize_endpoint, normalize_redis_ini } from '@haraka/plugin-redis'
+import * as redisPlugin from 'haraka-plugin-redis'
+import { normalize_endpoint, normalize_redis_ini } from 'haraka-plugin-redis'
 
 const cfg = normalize_redis_ini({
   server: { host: '10.0.0.1' },

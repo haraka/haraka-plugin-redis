@@ -1,4 +1,4 @@
-# @haraka/plugin-redis
+# haraka-plugin-redis
 
 [![Test][ci-img]][ci-url] [![Cover][cov-img]][cov-url] [![Qlty][qlty-img]][qlty-url]
 

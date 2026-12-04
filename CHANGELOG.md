@@ -6,7 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### [3.0.0] - 2026-12-04
 
-- change: publish as @haraka/plugin-redis
 - change: convert to ESM, require Node 24+
 - change: exports map; no deep imports
 - feat: .d.ts generated from JSDoc
