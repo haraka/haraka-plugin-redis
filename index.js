@@ -1,9 +1,8 @@
-'use strict'
 /* global server */
 
-const redis = require('redis')
+import redis from 'redis'
 
-exports.register = function () {
+export function register() {
   this.load_redis_ini()
 
   // another plugin has called us with: inherits('haraka-plugin-redis')
@@ -26,8 +25,13 @@ const socketOpts = [
   'reconnectStrategy',
 ]
 
-// Normalize one endpoint section (server, pubsub, or a merged plugin [redis]).
-// Pure: returns a fresh object. Promotes legacy top-level fields into .socket.
+/**
+ * Normalize one endpoint section (server, pubsub, or a merged plugin [redis]).
+ * Pure: returns a fresh object. Promotes legacy top-level fields into .socket.
+ * @param {Record<string, any>} [section]
+ * @param {Record<string, any>} [opts] defaults, overridden by section
+ * @returns {Record<string, any> & { socket: Record<string, any> }} node-redis client options
+ */
 function normalize_endpoint(section = {}, opts = {}) {
   const merged = { ...opts, ...section }
   const socket = { ...DEFAULT_SOCKET, ...merged.socket }
@@ -47,8 +51,11 @@ function normalize_endpoint(section = {}, opts = {}) {
   return { ...rest, socket }
 }
 
-// Normalize the whole redis.ini blob. Pure: returns a fresh object so the
-// caller cannot accidentally mutate haraka-config's cached value.
+/**
+ * Normalize the whole redis.ini blob. Pure: returns a fresh object so the
+ * caller cannot accidentally mutate haraka-config's cached value.
+ * @param {Record<string, any>} [raw] redis.ini as read
+ */
 function normalize_redis_ini(raw = {}) {
   const out = {
     main: { ...raw.main },
@@ -68,10 +75,9 @@ function normalize_redis_ini(raw = {}) {
   return out
 }
 
-exports.normalize_redis_ini = normalize_redis_ini
-exports.normalize_endpoint = normalize_endpoint
+export { normalize_redis_ini, normalize_endpoint }
 
-exports.load_redis_ini = function () {
+export function load_redis_ini() {
   // store redis cfg at redisCfg, to avoid conflicting with plugins that
   // inherit this plugin and have *their* config at plugin.cfg
   this.redisCfg = normalize_redis_ini(
@@ -79,7 +85,7 @@ exports.load_redis_ini = function () {
   )
 }
 
-exports.merge_redis_ini = function () {
+export function merge_redis_ini() {
   if (!this.cfg) this.cfg = {} // no <plugin>.ini loaded?
   if (!this.cfg.redis) this.cfg.redis = {} // no [redis] in <plugin>.ini file
   if (!this.redisCfg) this.load_redis_ini()
@@ -95,7 +101,7 @@ exports.merge_redis_ini = function () {
   }
 }
 
-exports.init_redis_shared = async function (next, server) {
+export async function init_redis_shared(next, server) {
   // server-wide redis, shared by plugins that don't specify a db ID.
   if (server.notes.redis?.isOpen) {
     // an open client is still managed by node-redis (connected or
@@ -119,7 +125,7 @@ exports.init_redis_shared = async function (next, server) {
   next()
 }
 
-exports.init_redis_plugin = async function (next, server) {
+export async function init_redis_plugin(next, server) {
   // this function is called by plugins at init_*, to establish their
   // shared or unique redis db handle.
 
@@ -150,7 +156,7 @@ exports.init_redis_plugin = async function (next, server) {
   next()
 }
 
-exports.shutdown = function () {
+export function shutdown() {
   // Haraka fires plugins.shutdown while connections are still being torn
   // down, and their hooks (hook_disconnect, ...) keep using these clients.
   // quit() would race those commands ("The client is closed"), and leaving
@@ -162,7 +168,7 @@ exports.shutdown = function () {
   }
 }
 
-exports.redis_ping = async function () {
+export async function redis_ping() {
   this.redis_pings = false
   if (!this.db) throw new Error('redis not initialized')
 
@@ -182,7 +188,10 @@ function getUriStr(client, opts) {
   return msg
 }
 
-exports.get_redis_client = async function (opts) {
+/**
+ * @param {Record<string, any>} [opts] node-redis client options
+ */
+export async function get_redis_client(opts) {
   const client = redis.createClient(opts)
 
   let urlStr
@@ -211,16 +220,16 @@ exports.get_redis_client = async function (opts) {
   }
 }
 
-exports.get_redis_pub_channel = function (conn) {
+export function get_redis_pub_channel(conn) {
   return `result-${conn.transaction ? conn.transaction.uuid : conn.uuid}`
 }
 
-exports.get_redis_sub_channel = function (conn) {
+export function get_redis_sub_channel(conn) {
   return `result-${conn.uuid}*`
 }
 
 // formerly used by pi-watch
-exports.redis_subscribe_pattern = async function (pattern, onMessage) {
+export async function redis_subscribe_pattern(pattern, onMessage) {
   if (this.redis) return // already subscribed?
 
   this.redis = redis.createClient(this.redisCfg.pubsub)
@@ -234,7 +243,7 @@ exports.redis_subscribe_pattern = async function (pattern, onMessage) {
 }
 
 // the next two functions are use by pi-karma
-exports.redis_subscribe = async function (connection, onMessage) {
+export async function redis_subscribe(connection, onMessage) {
   if (connection.notes.redis) {
     connection.logdebug(this, `redis already subscribed`)
     return // another plugin has already called this.
@@ -257,7 +266,7 @@ exports.redis_subscribe = async function (connection, onMessage) {
   connection.logdebug(this, `pSubscribed to ${pattern}`)
 }
 
-exports.redis_unsubscribe = async function (connection) {
+export async function redis_unsubscribe(connection) {
   if (!connection.notes.redis) {
     connection.logerror(this, `redis_unsubscribe called when no redis`)
     return
